@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ebola Triage & Alert System (Stable)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- ใช้ FontAwesome ชั่วคราวแทน Lucide เพื่อลดปัญหาการโหลด Script ไม่ทัน -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { font-family: 'Prompt', sans-serif; background-color: #f1f5f9; }
+        .slide-up { animation: slideUp 0.3s ease-out forwards; }
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Custom Checkbox Size for Mobile */
+        input[type="checkbox"] { width: 1.5rem; height: 1.5rem; }
+    </style>
+</head>
+<body class="text-slate-800">
+
+    <!-- Navbar -->
+    <nav class="bg-blue-800 text-white p-4 shadow-md flex justify-between items-center sticky top-0 z-50">
+        <div class="flex items-center gap-2">
+            <i class="fa-solid fa-shield-virus text-red-400 text-xl"></i>
+            <h1 class="font-bold text-lg md:text-xl truncate">EVD Triage (Mae Sot)</h1>
+        </div>
+        <div class="flex items-center gap-2 text-xs bg-blue-900 px-3 py-1.5 rounded-full border border-blue-700 whitespace-nowrap">
+            <span class="w-2 h-2 rounded-full bg-green-400 animate-pulse"></span>
+            EOC Online
+        </div>
+    </nav>
+
+    <div class="max-w-3xl mx-auto p-4 md:p-6 pb-28">
+        
+        <!-- ข้อมูลผู้ป่วย -->
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 mb-4">
+            <h2 class="font-semibold text-lg border-b pb-2 mb-4 text-blue-800">
+                <i class="fa-solid fa-user"></i> ข้อมูลเบื้องต้น
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">HN / ชื่อผู้ป่วย</label>
+                    <input type="text" id="patientId" class="w-full border border-slate-300 rounded-lg p-3 focus:ring-2 focus:ring-blue-500 outline-none text-base" placeholder="เช่น HN12345">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">อุณหภูมิ (°C)</label>
+                    <input type="number" id="temperature" step="0.1" class="w-full border border-slate-300 rounded-lg p-3 focus:ring-2 focus:ring-blue-500 outline-none text-base" placeholder="เช่น 38.5">
+                </div>
+            </div>
+        </div>
+
+        <!-- ตอนที่ 1: อาการทางคลินิก -->
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 mb-4">
+            <h2 class="font-semibold text-lg border-b pb-2 mb-4 text-blue-800">
+                <i class="fa-solid fa-stethoscope"></i> 1. อาการทางคลินิก
+            </h2>
+            <label class="mb-4 p-4 bg-red-50 text-red-700 rounded-xl border border-red-200 flex items-start gap-3 cursor-pointer">
+                <input type="checkbox" id="sympFever" class="mt-0.5 accent-red-600 rounded">
+                <span class="font-bold text-base">มีไข้สูง ≥ 38.0°C หรือ มีประวัติว่ามีไข้</span>
+            </label>
+            
+            <p class="text-sm font-medium text-slate-600 mb-3 bg-slate-100 p-2 rounded inline-block">และมีอาการร่วมต่อไปนี้ (อย่างน้อย 1 อาการ):</p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pl-1">
+                <label class="flex items-center gap-3 text-sm cursor-pointer hover:bg-slate-50 p-2 rounded-lg">
+                    <input type="checkbox" class="symptom-cb accent-blue-600" value="ปวดศีรษะรุนแรง/อ่อนเพลียมาก"> 
+                    <span class="font-medium text-base">ปวดศีรษะรุนแรง / อ่อนเพลียมาก</span>
+                </label>
+                <label class="flex items-center gap-3 text-sm cursor-pointer hover:bg-slate-50 p-2 rounded-lg">
+                    <input type="checkbox" class="symptom-cb accent-blue-600" value="ปวดกล้ามเนื้อ/เจ็บคอ"> 
+                    <span class="font-medium text-base">ปวดกล้ามเนื้อ / เจ็บคอ</span>
+                </label>
+                <label class="flex items-center gap-3 text-sm cursor-pointer hover:bg-slate-50 p-2 rounded-lg">
+                    <input type="checkbox" class="symptom-cb accent-blue-600" value="อาเจียน/ท้องเสีย"> 
+                    <span class="font-medium text-base">อาเจียน / ท้องเสีย</span>
+                </label>
+                <label class="flex items-center gap-3 text-sm cursor-pointer hover:bg-slate-50 p-2 rounded-lg">
+                    <input type="checkbox" class="symptom-cb accent-blue-600" value="มีจ้ำเลือด/เลือดออกผิดปกติ"> 
+                    <span class="font-medium text-base text-red-600">มีจ้ำเลือด / เลือดออกผิดปกติ</span>
+                </label>
+            </div>
+        </div>
+
+        <!-- ตอนที่ 2: ประวัติเสี่ยง -->
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 mb-8">
+            <h2 class="font-semibold text-lg border-b pb-2 mb-4 text-blue-800">
+                <i class="fa-solid fa-earth-americas"></i> 2. ประวัติเสี่ยง (ภายใน 21 วัน)
+            </h2>
+            <div class="space-y-4">
+                <label class="flex items-start gap-3 cursor-pointer bg-slate-50 hover:bg-blue-50 p-4 rounded-xl border border-slate-200">
+                    <input type="checkbox" class="history-cb accent-blue-600 mt-1" value="เดินทางมาจากพื้นที่ระบาด"> 
+                    <span class="font-medium text-base">เดินทางมาจากประเทศระบาด (เช่น คองโก, ยูกันดา) หรือสัมผัสผู้เดินทาง</span>
+                </label>
+                <label class="flex items-start gap-3 cursor-pointer bg-slate-50 hover:bg-blue-50 p-4 rounded-xl border border-slate-200">
+                    <input type="checkbox" class="history-cb accent-blue-600 mt-1" value="สัมผัสผู้ป่วยอีโบลา"> 
+                    <span class="font-medium text-base text-red-600">สัมผัสใกล้ชิดผู้ป่วยสงสัย / ยืนยันติดเชื้ออีโบลา</span>
+                </label>
+                <label class="flex items-start gap-3 cursor-pointer bg-slate-50 hover:bg-blue-50 p-4 rounded-xl border border-slate-200">
+                    <input type="checkbox" class="history-cb accent-blue-600 mt-1" value="สัมผัสสัตว์ป่าเสี่ยง"> 
+                    <span class="font-medium text-base">สัมผัสสัตว์ป่า (ค้างคาว, ลิง) หรือกินเนื้อสัตว์ป่า</span>
+                </label>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Action Button (Fixed Bottom) -->
+    <div class="fixed bottom-0 left-0 right-0 p-4 bg-white border-t shadow-[0_-10px_20px_-5px_rgba(0,0,0,0.1)] z-40">
+        <!-- เพิ่ม id="evalBtn" เพื่อจัดการปุ่มตอนประมวลผล -->
+        <button id="evalBtn" onclick="evaluateRisk()" class="w-full max-w-3xl mx-auto bg-blue-700 hover:bg-blue-800 text-white font-bold text-lg py-4 rounded-xl shadow-lg flex justify-center items-center gap-2 active:scale-95 transition-transform">
+            <i class="fa-solid fa-bolt"></i> ประเมินความเสี่ยง
+        </button>
+    </div>
+
+    <!-- Modal ผลการประเมิน -->
+    <div id="resultModal" class="fixed inset-0 bg-slate-900/70 hidden z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl w-full max-w-lg overflow-hidden shadow-2xl slide-up flex flex-col max-h-[90vh]">
+            
+            <div id="resultHeader" class="p-5 text-white flex items-center justify-between">
+                <h2 id="resultTitle" class="text-2xl font-bold flex items-center gap-2">
+                    <i id="resultIcon" class="fa-solid fa-triangle-exclamation"></i> ผลการประเมิน
+                </h2>
+            </div>
+            
+            <div class="p-6 overflow-y-auto">
+                <div id="resultMessage" class="text-lg font-bold mb-4 bg-slate-50 p-4 rounded-lg border"></div>
+                
+                <div class="border border-slate-200 rounded-xl overflow-hidden mb-4 shadow-sm">
+                    <div class="bg-slate-100 px-4 py-3 font-bold text-slate-800 border-b flex items-center gap-2">
+                        <i class="fa-solid fa-clipboard-check text-slate-600"></i> แนวทางปฏิบัติหน้างาน:
+                    </div>
+                    <ul id="actionPlan" class="space-y-4 text-base text-slate-700 p-5 font-medium list-none">
+                        <!-- Actions -->
+                    </ul>
+                </div>
+
+                <div id="telegramStatus" class="hidden text-sm p-4 rounded-xl flex items-center gap-3 font-bold border">
+                    <!-- Telegram status -->
+                </div>
+            </div>
+
+            <div class="p-4 bg-slate-100 border-t flex justify-end">
+                <button onclick="closeModal()" class="bg-slate-700 hover:bg-slate-800 text-white px-6 py-4 rounded-xl font-bold w-full text-lg">
+                    <i class="fa-solid fa-rotate-right mr-2"></i> ปิด และรับคัดกรองรายใหม่
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ข้อมูล Telegram 
+        const BOT_TOKEN = '8825559631:AAFmFDZw44Tw6deLvnvbL5aD7dOawIaDZdI';
+        const CHAT_ID = '5196407340';
+
+        function closeModal() {
+            document.getElementById('resultModal').classList.add('hidden');
+            // Reset ฟอร์ม
+            document.getElementById('patientId').value = '';
+            document.getElementById('temperature').value = '';
+            document.getElementById('sympFever').checked = false;
+            document.querySelectorAll('.symptom-cb, .history-cb').forEach(cb => cb.checked = false);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // ฟังก์ชันหลัก (ปรับให้จัดการ Error ได้ดีขึ้น)
+        function evaluateRisk() {
+            try {
+                // ป้องกันกดปุ่มซ้ำ
+                const btn = document.getElementById('evalBtn');
+                btn.disabled = true;
+                btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> กำลังประมวลผล...';
+
+                const patientId = document.getElementById('patientId').value.trim() || 'ไม่ระบุ HN';
+                const tempVal = document.getElementById('temperature').value;
+                const temp = tempVal ? parseFloat(tempVal) : 0;
+                
+                const hasFever = document.getElementById('sympFever').checked || temp >= 38.0;
+                
+                const sympCheckboxes = document.querySelectorAll('.symptom-cb:checked');
+                const hasOtherSymptoms = sympCheckboxes.length > 0;
+                const symptomsList = Array.from(sympCheckboxes).map(cb => cb.value).join(', ');
+
+                const histCheckboxes = document.querySelectorAll('.history-cb:checked');
+                const hasRiskHistory = histCheckboxes.length > 0;
+                const historyList = Array.from(histCheckboxes).map(cb => cb.value).join(', ');
+
+                const isClinicalCriteriaMet = hasFever && hasOtherSymptoms;
+                const isEpidemiologicalMet = hasRiskHistory;
+
+                let riskLevel = 'LOW';
+                
+                if (isClinicalCriteriaMet && isEpidemiologicalMet) {
+                    riskLevel = 'HIGH'; 
+                } else if (!isClinicalCriteriaMet && isEpidemiologicalMet) {
+                    riskLevel = 'MEDIUM'; 
+                } else if ((hasFever || hasOtherSymptoms) && !isEpidemiologicalMet) {
+                    riskLevel = 'LOW'; 
+                }
+
+                showResult(riskLevel, patientId, temp, symptomsList, historyList);
+
+            } catch (err) {
+                alert("เกิดข้อผิดพลาดในการประเมิน: " + err.message);
+            } finally {
+                // คืนสถานะปุ่ม
+                setTimeout(() => {
+                    const btn = document.getElementById('evalBtn');
+                    btn.disabled = false;
+                    btn.innerHTML = '<i class="fa-solid fa-bolt"></i> ประเมินความเสี่ยง';
+                }, 1000);
+            }
+        }
+
+        function showResult(riskLevel, patientId, temp, symptomsList, historyList) {
+            const modal = document.getElementById('resultModal');
+            const header = document.getElementById('resultHeader');
+            const title = document.getElementById('resultTitle');
+            const message = document.getElementById('resultMessage');
+            const actionPlan = document.getElementById('actionPlan');
+            const telegramStatus = document.getElementById('telegramStatus');
+            
+            telegramStatus.classList.add('hidden');
+            actionPlan.innerHTML = '';
+
+            let riskTextForAlert = "";
+
+            if (riskLevel === 'HIGH') {
+                header.className = 'p-5 text-white flex items-center justify-between bg-red-600';
+                title.innerHTML = '<i class="fa-solid fa-radiation"></i> วิกฤต! (PUI อีโบลา)';
+                message.innerHTML = `<span class="text-red-700">เข้าเกณฑ์สอบสวนโรค ห้ามสัมผัสใกล้ชิดเด็ดขาด!</span>`;
+                riskTextForAlert = '🔴 เสี่ยงสูงมาก (เข้าเกณฑ์ PUI)';
+                
+                const actions = [
+                    `<li class="flex items-start gap-3"><i class="fa-solid fa-hand text-red-500 mt-1 text-xl"></i> <span><b>หยุด!</b> ให้ผู้ป่วยสวมหน้ากาก N95 ทันที</span></li>`,
+                    `<li class="flex items-start gap-3"><i class="fa-solid fa-person-booth text-red-500 mt-1 text-xl"></i> <span><b>แยกโรค:</b> เข้าห้อง AIIR ด้วยทางเดินที่สั้นที่สุด</span></li>`,
+                    `<li class="flex items-start gap-3"><i class="fa-solid fa-user-shield text-red-500 mt-1 text-xl"></i> <span><b>ป้องกัน:</b> สวมชุด PPE ระดับสูงสุดตามมาตรฐาน</span></li>`,
+                    `<li class="flex items-start gap-3"><i class="fa-solid fa-ban text-red-500 mt-1 text-xl"></i> <span><b>งดหัตถการ:</b> ห้ามเจาะเลือด/IV หากไม่วิกฤต</span></li>`
+                ];
+                actionPlan.innerHTML = actions.join('');
+
+                // เรียกฟังก์ชันส่ง Telegram โดยไม่รอ (Asynchronous) เพื่อไม่ให้หน้าจอค้าง
+                sendTelegramAlert(patientId, temp, symptomsList, historyList, riskTextForAlert);
+
+            } else if (riskLevel === 'MEDIUM') {
+                header.className = 'p-5 text-white flex items-center justify-between bg-amber-500';
+                title.innerHTML = '<i class="fa-solid fa-circle-exclamation"></i> เฝ้าระวัง (มีประวัติเสี่ยง)';
+                message.innerHTML = `<span class="text-amber-700">มีประวัติเสี่ยง แต่ยังมีอาการไม่ครบ</span>`;
+                riskTextForAlert = '🟡 เสี่ยงปานกลาง (มีประวัติเสี่ยง)';
+                
+                const actions = [
+                    `<li class="flex items-start gap-3"><i class="fa-solid fa-mask text-amber-500 mt-1 text-xl"></i> <span>ให้ผู้ป่วยสวมหน้ากากอนามัยทันที</span></li>`,
+                    `<li class="flex items-start gap-3"><i class="fa-solid fa-people-arrows text-amber-500 mt-1 text-xl"></i> <span>เว้นระยะห่าง > 2 เมตรขณะซักประวัติเพิ่มเติม</span></li>`,
+                    `<li class="flex items-start gap-3"><i class="fa-solid fa-phone text-amber-500 mt-1 text-xl"></i> <span>รายงานแพทย์เวรประเมินการกักตัว</span></li>`
+                ];
+                actionPlan.innerHTML = actions.join('');
+
+                sendTelegramAlert(patientId, temp, symptomsList, historyList, riskTextForAlert);
+
+            } else {
+                header.className = 'p-5 text-white flex items-center justify-between bg-emerald-500';
+                title.innerHTML = '<i class="fa-solid fa-circle-check"></i> ความเสี่ยงต่ำ';
+                message.innerHTML = `<span class="text-emerald-700">ไม่เข้าเกณฑ์โรคติดเชื้ออันตรายสูง</span>`;
+                
+                const actions = [
+                    `<li class="flex items-start gap-3"><i class="fa-solid fa-arrow-right text-emerald-500 mt-1 text-xl"></i> <span>ดำเนินการส่งตรวจตามระบบปกติ</span></li>`,
+                    `<li class="flex items-start gap-3"><i class="fa-solid fa-hands-bubbles text-emerald-500 mt-1 text-xl"></i> <span>ใช้ Standard Precautions ตามปกติ</span></li>`
+                ];
+                actionPlan.innerHTML = actions.join('');
+            }
+
+            // แสดงหน้าผลลัพธ์ทันที ไม่ต้องรอ Telegram โหลดเสร็จ
+            modal.classList.remove('hidden');
+        }
+
+        // ฟังก์ชันยิง Telegram แบบปรับปรุง (รองรับ Browser Security ดีขึ้น)
+        async function sendTelegramAlert(patientId, temp, symp, hist, riskText) {
+            const statusDiv = document.getElementById('telegramStatus');
+
+            statusDiv.className = 'text-sm p-4 rounded-xl flex items-center gap-3 font-medium border border-blue-200 bg-blue-50 text-blue-700 mt-4';
+            statusDiv.innerHTML = `<i class="fa-solid fa-spinner fa-spin text-lg"></i> <span>กำลังแจ้ง EOC ทาง Telegram...</span>`;
+            statusDiv.classList.remove('hidden');
+
+            const text = `🚨 <b>แจ้งเตือนด่วน: คัดกรองผู้ป่วย</b>\n\n` +
+                         `<b>ระดับความเสี่ยง:</b> ${riskText}\n` +
+                         `<b>HN/ชื่อ:</b> ${patientId}\n` +
+                         `<b>อุณหภูมิ:</b> ${temp ? temp + ' °C' : 'ไม่ระบุ'}\n` +
+                         `<b>อาการ:</b> ${symp || 'มีไข้อย่างเดียว'}\n` +
+                         `<b>ประวัติเสี่ยง:</b> ${hist || 'ไม่มี'}\n\n` +
+                         `<i>🤖 Triage Alert (Mae Sot Hospital)</i>`;
+
+            const url = `https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`;
+            
+            try {
+                // ปรับแต่งการยิง Request เพื่อลดการถูกบล็อก
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: { 
+                        'Accept': 'application/json',
+                        'Content-Type': 'application/json' 
+                    },
+                    body: JSON.stringify({
+                        chat_id: CHAT_ID,
+                        text: text,
+                        parse_mode: 'HTML'
+                    })
+                });
+
+                if (response.ok) {
+                    statusDiv.className = 'text-sm p-4 rounded-xl flex items-center gap-3 font-medium border border-green-200 bg-green-50 text-green-700 mt-4';
+                    statusDiv.innerHTML = `<i class="fa-solid fa-circle-check text-lg"></i> <span>ส่งแจ้งเตือน Telegram สำเร็จ</span>`;
+                } else {
+                    const errData = await response.json();
+                    throw new Error(errData.description || 'API Error');
+                }
+            } catch (error) {
+                console.error("Telegram Error:", error);
+                statusDiv.className = 'text-sm p-4 rounded-xl flex items-center gap-3 font-medium border border-red-200 bg-red-50 text-red-700 mt-4';
+                statusDiv.innerHTML = `<i class="fa-solid fa-circle-xmark text-lg"></i> <span>ส่งแจ้งเตือนไม่สำเร็จ (เช็คเน็ตหรือ ID)</span>`;
+            }
+        }
+    </script>
+</body>
+</html>
